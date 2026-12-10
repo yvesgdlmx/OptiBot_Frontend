@@ -1,0 +1,198 @@
+@import 'tailwindcss';
+
+@theme {
+    --font-sans: 'Segoe UI', 'Arial', sans-serif;
+    --color-tinta: #243047;
+    --color-secundario: #64748b;
+    --color-borde: #e6ebf3;
+    --color-primario: #2563eb;
+    --color-suave: #eff6ff;
+    --color-profundo: #1e3a8a;
+    --color-acento: #bfdbfe;
+}
+
+@layer base {
+    body {
+        margin: 0;
+        color: var(--color-tinta);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    a,
+    input,
+    textarea {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button:not(:disabled),
+    a {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-primario);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background: #dbeafe;
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #dce4ef transparent;
+    }
+}
+
+@layer components {
+    .campo {
+        @apply w-full rounded-lg border border-borde px-3.5 text-sm transition placeholder:text-[#94a3b8] focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/10;
+    }
+
+    .enlace-lateral {
+        @apply mb-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-[13px] text-secundario transition-colors hover:bg-suave;
+    }
+
+    .enlace-activo {
+        @apply bg-suave font-medium text-primario;
+    }
+
+    .titulo-ficha {
+        @apply flex items-center justify-between border-y border-borde bg-[#f3f6fb] px-2 py-2 text-[13px] font-medium;
+    }
+
+    .etiqueta-ficha {
+        @apply flex items-center gap-1.5 text-[13px] text-secundario;
+    }
+
+    .fondo-lateral {
+        background: linear-gradient(to top, #edf4ff 0%, #f5f9ff 55%, #fcfdff 100%);
+    }
+
+    .barra-lateral .enlace-lateral {
+        @apply hover:bg-white/70;
+    }
+
+    .barra-lateral .enlace-activo {
+        @apply bg-white font-semibold text-primario shadow-sm hover:bg-white;
+    }
+}
+
+/* Ajustar por altura util del navegador, tambien en laptops con barra de herramientas. */
+@media (max-height: 800px) and (min-width: 640px) {
+    .acceso-encabezado {
+        padding-block: 16px;
+    }
+
+    .acceso-contenido {
+        padding-block: 12px;
+    }
+
+    .acceso-tarjeta {
+        padding-block: 24px;
+    }
+
+    .acceso-etiqueta {
+        margin-bottom: 16px;
+    }
+
+    .acceso-formulario {
+        margin-top: 20px;
+        gap: 16px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .acceso-formulario > * {
+        margin-block: 0;
+    }
+
+    .acceso-formulario input,
+    .acceso-formulario button {
+        height: 44px;
+    }
+
+    .acceso-ayuda {
+        margin-top: 16px;
+    }
+
+    .acceso-previa {
+        margin-top: 20px;
+        padding-top: 16px;
+    }
+
+    .acceso-pie {
+        padding-bottom: 12px;
+    }
+}
+
+@media (max-height: 700px) and (min-width: 640px) {
+    .acceso-encabezado {
+        padding-block: 12px;
+    }
+
+    .acceso-contenido {
+        padding-block: 8px;
+    }
+
+    .acceso-tarjeta {
+        padding-block: 16px;
+    }
+
+    .acceso-etiqueta,
+    .acceso-nota {
+        display: none;
+    }
+
+    .acceso-descripcion {
+        margin-top: 8px;
+        line-height: 20px;
+    }
+
+    .acceso-formulario {
+        margin-top: 16px;
+        gap: 12px;
+    }
+
+    .acceso-formulario label {
+        margin-bottom: 6px;
+    }
+
+    .acceso-formulario input,
+    .acceso-formulario button {
+        height: 40px;
+    }
+
+    .acceso-ayuda {
+        margin-top: 12px;
+    }
+
+    .acceso-previa {
+        margin-top: 16px;
+        padding-top: 12px;
+    }
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,0 +1,16 @@
+Diccionario de espanol de Mexico: dictionary-es-mx 2.0.0.
+Origen: https://github.com/wooorm/dictionaries/tree/main/dictionaries/es-MX
+Origen de las palabras y reglas: https://github.com/sbosio/rla-es
+
+index.aff e index.dic son copias sin modificar del paquete publicado.
+Se conservan los creditos y condiciones originales en licencia.txt.
+El diccionario ofrece GPL-3.0, LGPL-3.0 o MPL-1.1 como alternativas.
+Se distribuyen estos datos bajo la alternativa MPL-1.1.
+Los archivos fuente del diccionario se sirven junto con este aviso.
+
+Motor: nspell 2.1.5, licencia MIT; ver licencia-nspell.txt.
+Origen: https://github.com/wooorm/nspell
+
+La revision se ejecuta en un Web Worker del navegador. Los mensajes no se
+envian a un servicio externo de correccion. El diccionario comprueba palabras,
+no la coherencia gramatical ni el significado de una frase.

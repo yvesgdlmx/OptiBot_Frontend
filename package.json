@@ -1,0 +1,42 @@
+{
+    "name": "frontend",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "test": "node --test",
+        "dev": "vite --host",
+        "build": "vite build",
+        "lint": "eslint .",
+        "preview": "vite preview",
+        "start": "npx serve dist -s -n -L -p $PORT",
+        "format": "prettier --write src tests vite.config.js eslint.config.js index.html package.json .prettierrc.json",
+        "format:check": "prettier --check src tests vite.config.js eslint.config.js index.html package.json .prettierrc.json"
+    },
+    "dependencies": {
+        "@tailwindcss/vite": "^4.3.5",
+        "axios": "^1.21.0",
+        "dictionary-es-mx": "^2.0.0",
+        "lucide-react": "^1.70.0",
+        "nspell": "^2.1.5",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "react-router-dom": "^7.18.5",
+        "tailwindcss": "^4.3.5"
+    },
+    "devDependencies": {
+        "@babel/core": "^7.29.7",
+        "@eslint/js": "^10.0.1",
+        "@rolldown/plugin-babel": "^0.2.4",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.1.2",
+        "babel-plugin-react-compiler": "^1.0.0",
+        "eslint": "^10.13.0",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "eslint-plugin-react-refresh": "^0.5.7",
+        "globals": "^17.13.0",
+        "prettier": "^3.9.10",
+        "vite": "^8.3.5"
+    }
+}
