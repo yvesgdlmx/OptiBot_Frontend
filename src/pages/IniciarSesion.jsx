@@ -157,6 +157,12 @@ function IniciarSesion() {
 
             <footer className="acceso-pie relative z-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 pb-5 text-center text-[13px] text-white/80 sm:pb-6">
                 <span>Optimex SA de CV</span>
+                <Link
+                    to="/aviso-privacidad"
+                    className="underline underline-offset-4 hover:text-white"
+                >
+                    Aviso de privacidad
+                </Link>
                 <span className="flex items-center gap-1.5">
                     <ShieldCheck size={13} strokeWidth={1.5} />
                     Plataforma interna de reclutamiento

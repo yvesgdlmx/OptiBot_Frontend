@@ -15,6 +15,7 @@ import ReporteAtencion from './pages/ReporteAtencion.jsx'
 import { ReporteAtencionProvider } from './context/ReporteAtencionProvider.jsx'
 import FlujoBot from './pages/FlujoBot.jsx'
 import { FlujoBotProvider } from './context/FlujoBotProvider.jsx'
+import AvisoPrivacidad from './pages/AvisoPrivacidad.jsx'
 
 function App() {
     return (
@@ -22,6 +23,7 @@ function App() {
             <AuthProvider>
                 <Routes>
                     <Route path="/" element={<Navigate to="/login" replace />} />
+                    <Route path="/aviso-privacidad" element={<AvisoPrivacidad />} />
                     <Route element={<AuthLayout />}>
                         <Route path="/login" element={<IniciarSesion />} />
                     </Route>
