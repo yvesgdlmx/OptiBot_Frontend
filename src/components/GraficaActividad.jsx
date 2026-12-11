@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, CircleDot } from 'lucide-react'
+import { Bot, CalendarDays, CircleDot, UsersRound } from 'lucide-react'
 
 const FILAS = 8
 const COLORES = [
@@ -12,6 +12,16 @@ const COLORES = [
     '#b1cff9',
     '#c9ddfb',
 ]
+const COLORES_BOT = [
+    '#0f766e',
+    '#13867d',
+    '#22978d',
+    '#3ca99f',
+    '#59bab1',
+    '#7acbc3',
+    '#9cdcd5',
+    '#bfebe6',
+]
 const numero = (valor) => Number(valor).toLocaleString('es-MX')
 const formatearDia = (fecha) =>
     new Intl.DateTimeFormat('es-MX', {
@@ -20,14 +30,20 @@ const formatearDia = (fecha) =>
         timeZone: 'America/Mexico_City',
     }).format(new Date(`${fecha}T12:00:00Z`))
 
-function GraficaActividad({ dias = [], mes }) {
+function GraficaActividad({ dias: diasEquipo = [], diasBot = [], mes }) {
+    const [vista, setVista] = useState('equipo')
     const [fechaActiva, setFechaActiva] = useState(null)
+    const esBot = vista === 'bot'
+    const dias = esBot ? diasBot : diasEquipo
+    const colores = esBot ? COLORES_BOT : COLORES
+    const responsable = esBot ? 'el bot' : 'el equipo'
+    const diaElegido = dias.find((dia) => dia.fecha === fechaActiva && !dia.futuro)
     const maximo = Math.max(0, ...dias.map((dia) => dia.atendidas))
     const objetivo = Math.max(1, maximo / FILAS)
     const potencia = 10 ** Math.floor(Math.log10(objetivo))
     const paso = [1, 2, 5, 10].find((valor) => valor * potencia >= objetivo) * potencia
     const mayor = dias.find((dia) => dia.atendidas === maximo && !dia.futuro)
-    const activo = dias.find((dia) => dia.fecha === fechaActiva) || mayor
+    const activo = diaElegido || mayor
 
     return (
         <section
@@ -43,21 +59,50 @@ function GraficaActividad({ dias = [], mes }) {
                         </h2>
                     </div>
                     <p className="mt-1 text-[13px] text-secundario">
-                        Conversaciones distintas atendidas por día ·{' '}
+                        Conversaciones distintas atendidas por {responsable} cada día ·{' '}
                         <span className="capitalize">{mes}</span>
                     </p>
+                    {esBot && (
+                        <p className="mt-1 text-[12px] text-secundario">
+                            Actividad de todo el bot, independiente del integrante seleccionado.
+                        </p>
+                    )}
+                </div>
+                <div
+                    role="group"
+                    aria-label="Mostrar actividad del equipo o del bot"
+                    className="flex shrink-0 gap-1 rounded-xl border border-borde bg-slate-50 p-1"
+                >
+                    {[
+                        { valor: 'equipo', etiqueta: 'Equipo', Icono: UsersRound },
+                        { valor: 'bot', etiqueta: 'Bot', Icono: Bot },
+                    ].map(({ valor, etiqueta, Icono }) => (
+                        <button
+                            key={valor}
+                            type="button"
+                            aria-pressed={vista === valor}
+                            onClick={() => {
+                                setVista(valor)
+                                setFechaActiva(null)
+                            }}
+                            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primario ${vista === valor ? 'bg-white text-primario shadow-sm' : 'text-secundario hover:bg-white/60'}`}
+                        >
+                            <Icono size={15} aria-hidden="true" />
+                            {etiqueta}
+                        </button>
+                    ))}
                 </div>
                 <div
                     aria-live="polite"
                     aria-atomic="true"
                     className="min-h-12 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-2 text-[13px]"
                 >
-                    {activo && (maximo > 0 || fechaActiva) ? (
+                    {activo && (maximo > 0 || diaElegido) ? (
                         <>
                             <p className="flex items-center gap-2 text-secundario">
                                 <CalendarDays size={13} aria-hidden="true" />
                                 {formatearDia(activo.fecha)}
-                                {!fechaActiva && (
+                                {!diaElegido && (
                                     <span className="text-primario">· Mayor actividad</span>
                                 )}
                             </p>
@@ -94,7 +139,7 @@ function GraficaActividad({ dias = [], mes }) {
                     </div>
                     <div
                         role="group"
-                        aria-label="Conversaciones atendidas por día"
+                        aria-label={`Conversaciones atendidas por ${responsable} cada día`}
                         className="grid min-w-0 flex-1 gap-1"
                         style={{
                             gridTemplateColumns: `repeat(${Math.max(1, dias.length)}, minmax(20px, 1fr))`,
@@ -102,9 +147,9 @@ function GraficaActividad({ dias = [], mes }) {
                     >
                         {dias.map((dia) => {
                             const seleccionado = Boolean(
-                                (maximo > 0 || fechaActiva) && activo?.fecha === dia.fecha,
+                                (maximo > 0 || diaElegido) && activo?.fecha === dia.fecha,
                             )
-                            const descripcion = `${formatearDia(dia.fecha)}: ${dia.futuro ? 'por transcurrir' : `${numero(dia.atendidas)} conversaciones atendidas`}`
+                            const descripcion = `${formatearDia(dia.fecha)}: ${dia.futuro ? 'por transcurrir' : `${numero(dia.atendidas)} conversaciones atendidas por ${responsable}`}`
                             return (
                                 <button
                                     key={dia.fecha}
@@ -136,7 +181,7 @@ function GraficaActividad({ dias = [], mes }) {
                                                     style={{
                                                         background: dia.futuro
                                                             ? '#f4f6fa'
-                                                            : `linear-gradient(to top, ${COLORES[nivel - 1]} ${fraccion}%, #edf2f8 ${fraccion}%)`,
+                                                            : `linear-gradient(to top, ${colores[nivel - 1]} ${fraccion}%, #edf2f8 ${fraccion}%)`,
                                                     }}
                                                 />
                                             )
@@ -156,8 +201,12 @@ function GraficaActividad({ dias = [], mes }) {
             </div>
             <footer className="flex flex-wrap items-center justify-between gap-2 px-5 pt-1 pb-4 text-[13px] text-secundario sm:px-6">
                 <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className="size-2 rounded-full bg-primario" />
-                    Conversaciones atendidas
+                    <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full"
+                        style={{ backgroundColor: colores[0] }}
+                    />
+                    Conversaciones atendidas por {responsable}
                 </span>
                 <span>
                     Escala: 1 punto = {numero(paso)}{' '}

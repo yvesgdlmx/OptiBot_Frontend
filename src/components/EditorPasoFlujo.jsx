@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2, RotateCcw, Send, Play, LockKeyhole, X } from 'lucide-react'
+import { presentarCodigos, estaPasoHabilitado } from '../helpers/mapaFlujo.js'
 
 const pendientes = ['I00', 'I01', 'I02', 'C00', 'C01', 'C02']
 const convertirFecha = (valor) =>
@@ -9,6 +10,9 @@ const convertirUtc = (valor) => (valor ? new Date(`${valor}:00-06:00`).toISOStri
 function EditorPasoFlujo({
     nodo,
     nodos,
+    codigos,
+    grupos,
+    abrirGrupos,
     cambiar,
     referencia,
     base,
@@ -24,6 +28,7 @@ function EditorPasoFlujo({
 }) {
     const [pestana, setPestana] = useState('mensaje')
     const [mensajePrueba, setMensajePrueba] = useState('')
+    const habilitado = estaPasoHabilitado(nodo, control)
     const claseCampo =
         'w-full rounded-lg border border-borde bg-white px-3 py-2.5 text-sm outline-none focus:border-primario focus:ring-2 focus:ring-blue-50 disabled:bg-slate-50'
     const cambiarOpcion = (indice, cambios) =>
@@ -42,7 +47,15 @@ function EditorPasoFlujo({
     }
     const mensaje = [
         nodo.texto,
-        ...nodo.opciones.map((opcion) => `${opcion.numero}. ${opcion.etiqueta}`),
+        ...nodo.opciones
+            .filter((opcion) => {
+                const destino = nodos.find((paso) => paso.codigo === opcion.destino)
+                return (
+                    destino &&
+                    (estaPasoHabilitado(destino) || ['I00', 'C00'].includes(destino.codigo))
+                )
+            })
+            .map((opcion) => `${opcion.numero}. ${opcion.etiqueta}`),
         nodo.pie,
     ]
         .filter(Boolean)
@@ -57,17 +70,17 @@ function EditorPasoFlujo({
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <p className="text-[12px] font-semibold tracking-wider text-primario">
-                            PASO {nodo.codigo}
+                            PASO {codigos[nodo.codigo]}
                         </p>
                         <h2 className="mt-1 text-base font-semibold">Editar contenido</h2>
                     </div>
                     <span
-                        className={`rounded-full px-2.5 py-1 text-[12px] ${nodo.estado === 'pendiente' ? 'bg-amber-50 text-amber-700' : nodo.estado === 'retirado' ? 'bg-slate-100 text-secundario' : 'bg-blue-50 text-primario'}`}
+                        className={`rounded-full px-2.5 py-1 text-[12px] ${nodo.estado === 'pendiente' ? 'bg-amber-50 text-amber-700' : !habilitado ? 'bg-slate-100 text-secundario' : 'bg-blue-50 text-primario'}`}
                     >
                         {nodo.estado === 'pendiente'
                             ? 'Pendiente'
-                            : nodo.estado === 'retirado'
-                              ? 'Retirado'
+                            : !habilitado
+                              ? 'Desactivado'
                               : 'Activo'}
                     </span>
                     <button
@@ -112,34 +125,62 @@ function EditorPasoFlujo({
                                 className={`${claseCampo} mt-2`}
                             />
                         </label>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div>
                             <label className="text-[13px] font-medium">
                                 Grupo
-                                <input
+                                <select
+                                    aria-label="Grupo del paso"
                                     value={nodo.grupo}
                                     onChange={(evento) => cambiar({ grupo: evento.target.value })}
-                                    maxLength={50}
-                                    className={`${claseCampo} mt-2`}
-                                />
-                            </label>
-                            <label className="text-[13px] font-medium">
-                                Estado
-                                <select
-                                    aria-label="Estado del paso"
-                                    value={nodo.estado}
-                                    disabled={
-                                        pendientes.includes(nodo.codigo) ||
-                                        ['M00', 'V00', 'H00'].includes(nodo.codigo)
-                                    }
-                                    onChange={(evento) => cambiar({ estado: evento.target.value })}
                                     className={`${claseCampo} mt-2`}
                                 >
-                                    <option value="activo">Activo</option>
-                                    <option value="pendiente">Pendiente</option>
-                                    <option value="retirado">Retirado</option>
+                                    {grupos.map((grupo) => (
+                                        <option key={grupo}>{grupo}</option>
+                                    ))}
                                 </select>
+                                <button
+                                    type="button"
+                                    onClick={abrirGrupos}
+                                    className="mt-2 text-[12px] font-medium text-primario"
+                                >
+                                    Crear o renombrar grupos
+                                </button>
                             </label>
                         </div>
+                        {!pendientes.includes(nodo.codigo) && (
+                            <div className="rounded-xl border border-borde p-4">
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="text-[13px] font-medium">Paso habilitado</span>
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-label="Paso habilitado"
+                                        aria-checked={habilitado}
+                                        disabled={['M00', 'V00', 'H00'].includes(nodo.codigo)}
+                                        onClick={() =>
+                                            cambiar({
+                                                habilitado: !habilitado,
+                                                ...(nodo.estado === 'retirado'
+                                                    ? { estado: 'activo' }
+                                                    : {}),
+                                            })
+                                        }
+                                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40 ${habilitado ? 'bg-primario' : 'bg-slate-300'}`}
+                                    >
+                                        <span
+                                            className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform ${habilitado ? 'left-0.5 translate-x-5' : 'left-0.5'}`}
+                                        />
+                                    </button>
+                                </div>
+                                <p className="mt-2 text-[12px] leading-5 text-secundario">
+                                    {['M00', 'V00', 'H00'].includes(nodo.codigo)
+                                        ? 'Este paso está protegido para conservar el menú y el acceso a Recursos Humanos.'
+                                        : habilitado
+                                          ? 'Disponible para el recorrido del bot. Guarda y publica para aplicar los cambios.'
+                                          : 'Se ocultarán las opciones que llevan aquí. Se conservan su contenido y conexiones para reactivarlo.'}
+                                </p>
+                            </div>
+                        )}
                         {pendientes.includes(nodo.codigo) && (
                             <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-800">
                                 <LockKeyhole size={17} className="mt-0.5 shrink-0" />
@@ -189,20 +230,6 @@ function EditorPasoFlujo({
                         )}
                         {control && (
                             <div className="space-y-3 rounded-xl border border-borde p-4">
-                                <label className="flex items-center justify-between gap-3 text-[13px] font-medium">
-                                    Disponible para mostrar
-                                    <input
-                                        type="checkbox"
-                                        checked={control.activo}
-                                        onChange={(evento) =>
-                                            cambiarControl({
-                                                ...control,
-                                                activo: evento.target.checked,
-                                            })
-                                        }
-                                        className="size-4 accent-blue-600"
-                                    />
-                                </label>
                                 <p className="text-[12px] text-secundario">
                                     Vigencia en horario de Guadalajara
                                 </p>
@@ -337,12 +364,17 @@ function EditorPasoFlujo({
                                     >
                                         {!nodos.some((fila) => fila.codigo === opcion.destino) && (
                                             <option value={opcion.destino}>
-                                                {opcion.destino} · No existe
+                                                {codigos[opcion.destino] || opcion.destino} · No
+                                                existe
                                             </option>
                                         )}
                                         {nodos.map((fila) => (
                                             <option key={fila.codigo} value={fila.codigo}>
-                                                {fila.codigo} · {fila.titulo}
+                                                {codigos[fila.codigo]} · {fila.titulo}
+                                                {fila.estado !== 'pendiente' &&
+                                                !estaPasoHabilitado(fila)
+                                                    ? ' · Desactivado'
+                                                    : ''}
                                             </option>
                                         ))}
                                     </select>
@@ -394,7 +426,7 @@ function EditorPasoFlujo({
                                         .filter((fila) => fila.codigo !== nodo.codigo)
                                         .map((fila) => (
                                             <option key={fila.codigo} value={fila.codigo}>
-                                                {fila.codigo} · {fila.titulo}
+                                                {codigos[fila.codigo]} · {fila.titulo}
                                             </option>
                                         ))}
                                 </select>
@@ -412,20 +444,10 @@ function EditorPasoFlujo({
                                 {referencia?.titulo || 'Paso nuevo'}
                             </h3>
                             <p className="mt-3 text-[13px] leading-6 whitespace-pre-wrap">
-                                {referencia?.texto ||
+                                {presentarCodigos(referencia?.texto, codigos) ||
                                     'Este paso fue añadido desde el editor y no aparece en el documento original.'}
                             </p>
                         </div>
-                        {referencia?.nota && (
-                            <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-                                <h3 className="text-[13px] font-semibold text-profundo">
-                                    Indicaciones internas de IT
-                                </h3>
-                                <p className="mt-2 text-[13px] leading-6 text-secundario">
-                                    {referencia.nota}
-                                </p>
-                            </div>
-                        )}
                         <label className="block text-[13px] font-medium">
                             Nota interna del borrador
                             <textarea
@@ -461,7 +483,7 @@ function EditorPasoFlujo({
                         {simulacion && (
                             <div className="rounded-2xl bg-[#edf4f1] p-4">
                                 <span className="mb-3 block text-[12px] font-medium text-secundario">
-                                    Paso {simulacion.sesion.paso}
+                                    Paso {presentarCodigos(simulacion.sesion.paso, codigos)}
                                 </span>
                                 <p className="rounded-xl bg-white p-4 text-[13px] leading-6 whitespace-pre-wrap shadow-sm">
                                     {simulacion.texto}

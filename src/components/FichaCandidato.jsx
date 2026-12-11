@@ -1,22 +1,17 @@
 import { useState } from 'react'
-import {
-    BriefcaseBusiness,
-    CalendarDays,
-    ChevronDown,
-    MapPin,
-    NotebookPen,
-    UserRound,
-    X,
-} from 'lucide-react'
+import { MessageCircle, NotebookPen, Phone, X } from 'lucide-react'
 import Avatar from './Avatar.jsx'
 import BotonIcono from './BotonIcono.jsx'
 import useConversaciones from '../hooks/useConversaciones.jsx'
 
 function FichaCandidato({ conversacion, cerrar }) {
     const { guardarNota: persistirNota, ocupado } = useConversaciones()
-    const [pestana, establecerPestana] = useState('informacion')
-    const [nota, establecerNota] = useState(conversacion.nota)
+    const [nota, establecerNota] = useState(conversacion.nota || '')
     const [guardada, establecerGuardada] = useState(false)
+    const nombre = conversacion.nombreWhatsApp?.trim() || 'Sin nombre de perfil'
+    const telefono = conversacion.telefono
+        ? `+${conversacion.telefono.replace(/^\+/, '')}`
+        : 'No disponible'
 
     const guardarNota = async (evento) => {
         evento.preventDefault()
@@ -26,159 +21,79 @@ function FichaCandidato({ conversacion, cerrar }) {
 
     return (
         <aside
-            aria-label="Ficha del candidato"
+            aria-label="Contacto y notas"
             className="flex h-full flex-col overflow-y-auto border-l border-borde bg-[#fcfdff]"
         >
-            <div className="flex h-[74px] shrink-0 items-center gap-4 border-b border-borde px-4">
-                {['informacion', 'notas'].map((valor) => (
-                    <button
-                        key={valor}
-                        type="button"
-                        onClick={() => establecerPestana(valor)}
-                        className={`relative h-full text-[13px] ${pestana === valor ? 'border-b-2 border-primario font-medium text-primario' : 'text-secundario'}`}
-                    >
-                        {valor === 'informacion' ? 'Información' : 'Notas'}
-                    </button>
-                ))}
-                <BotonIcono
-                    icono={X}
-                    etiqueta="Cerrar ficha"
-                    onClick={cerrar}
-                    className="ml-auto"
-                />
-            </div>
-            <div className="px-5 py-6">
-                <div className="mb-6 flex items-center gap-3">
-                    <Avatar nombre={conversacion.nombre} identificador={conversacion.id} grande />
-                    <div>
-                        <h2 className="text-sm font-semibold">{conversacion.nombre}</h2>
-                        <p className="mt-1 text-[13px] text-secundario">Candidato · WhatsApp</p>
+            <header className="flex h-[74px] shrink-0 items-center justify-between gap-3 border-b border-borde px-5">
+                <h2 className="text-sm font-semibold">Contacto y notas</h2>
+                <BotonIcono icono={X} etiqueta="Cerrar ficha" onClick={cerrar} />
+            </header>
+            <div className="space-y-6 px-5 py-6">
+                <section
+                    aria-label="Datos de WhatsApp"
+                    className="rounded-2xl border border-borde bg-white p-4"
+                >
+                    <div className="flex items-center gap-3">
+                        <Avatar nombre={nombre} identificador={conversacion.id} grande />
+                        <div className="min-w-0">
+                            <h3 className="break-words text-sm font-semibold">{nombre}</h3>
+                            <p className="mt-1 flex items-center gap-1.5 text-[12px] text-secundario">
+                                <MessageCircle size={12} aria-hidden="true" />
+                                Perfil de WhatsApp
+                            </p>
+                        </div>
                     </div>
-                </div>
-                {pestana === 'informacion' && (
-                    <>
-                        <h3 className="titulo-ficha">
-                            Acerca del candidato <ChevronDown size={12} />
-                        </h3>
-                        <dl className="space-y-5 py-5">
-                            <div>
-                                <dt className="etiqueta-ficha">
-                                    <MapPin size={13} />
-                                    Ubicación
-                                </dt>
-                                <dd className="mt-1.5 text-[13px]">{conversacion.ciudad}</dd>
-                            </div>
-                            <div>
-                                <dt className="etiqueta-ficha">
-                                    <BriefcaseBusiness size={13} />
-                                    Vacante de interés
-                                </dt>
-                                <dd className="mt-2">
-                                    <span className="rounded-md bg-suave px-2 py-1 text-[13px] font-medium text-primario">
-                                        {conversacion.vacante}
-                                    </span>
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="etiqueta-ficha">
-                                    <CalendarDays size={13} />
-                                    Disponibilidad
-                                </dt>
-                                <dd className="mt-1.5 text-[13px]">
-                                    {conversacion.disponibilidad}
-                                </dd>
-                            </div>
-                        </dl>
-                        <h3 className="titulo-ficha">
-                            Asignación <ChevronDown size={12} />
-                        </h3>
-                        <dl className="space-y-4 py-5 text-[13px]">
-                            <div className="flex justify-between gap-2">
-                                <dt className="text-secundario">Responsable</dt>
-                                <dd className="flex items-center gap-1 text-tinta">
-                                    <UserRound size={12} />
-                                    {conversacion.responsable || 'Sin asignar'}
-                                </dd>
-                            </div>
-                            <div className="flex justify-between">
-                                <dt className="text-secundario">Equipo</dt>
-                                <dd>Reclutamiento</dd>
-                            </div>
-                            <div className="flex justify-between">
-                                <dt className="text-secundario">Atención</dt>
-                                <dd>
-                                    {conversacion.estado === 'resuelta'
-                                        ? 'Resuelta'
-                                        : conversacion.estado === 'mia'
-                                          ? 'Humana'
-                                          : conversacion.modo === 'bot'
-                                            ? 'Bot'
-                                            : 'Pendiente'}
-                                </dd>
-                            </div>
-                        </dl>
-                        <h3 className="titulo-ficha">
-                            Postulación <ChevronDown size={12} />
-                        </h3>
-                        <dl className="space-y-4 py-5">
-                            {conversacion.postulacion && (
-                                <div>
-                                    <dt className="text-[13px] text-secundario">
-                                        Registro recibido
-                                    </dt>
-                                    <dd className="mt-1.5 text-[13px]">
-                                        Postulación #{conversacion.postulacion.id} · Pendiente de
-                                        revisión
-                                    </dd>
-                                </div>
-                            )}
-                            <div>
-                                <dt className="text-[13px] text-secundario">Etapa actual</dt>
-                                <dd className="mt-1.5 text-[13px]">{conversacion.paso}</dd>
-                            </div>
-                            <div>
-                                <dt className="text-[13px] text-secundario">Experiencia</dt>
-                                <dd className="mt-1.5 text-[13px] leading-5">
-                                    {conversacion.experiencia}
-                                </dd>
-                            </div>
-                        </dl>
-                    </>
-                )}
+                    <dl className="mt-4 border-t border-borde pt-4">
+                        <dt className="flex items-center gap-2 text-[12px] text-secundario">
+                            <Phone size={13} aria-hidden="true" />
+                            Número de WhatsApp
+                        </dt>
+                        <dd className="mt-2 break-all text-[13px] font-medium tabular-nums">
+                            {telefono}
+                        </dd>
+                    </dl>
+                </section>
                 <form onSubmit={guardarNota}>
-                    <h3 className="titulo-ficha">
-                        <span className="flex items-center gap-1.5">
-                            <NotebookPen size={12} />
-                            Nota interna
-                        </span>
+                    <h3 className="flex items-center gap-2 text-[13px] font-semibold">
+                        <NotebookPen size={15} className="text-primario" aria-hidden="true" />
+                        Notas internas
                     </h3>
+                    <p className="mt-2 text-[12px] leading-5 text-secundario">
+                        Contexto y seguimiento para el equipo.
+                    </p>
                     <label htmlFor={`nota-${conversacion.id}`} className="sr-only">
-                        Nota interna del candidato
+                        Notas internas del contacto
                     </label>
                     <textarea
                         id={`nota-${conversacion.id}`}
                         value={nota}
                         maxLength={2000}
+                        rows={7}
                         disabled={ocupado || !conversacion.puedeGestionar}
                         onChange={(evento) => {
                             establecerNota(evento.target.value)
                             establecerGuardada(false)
                         }}
-                        placeholder="Agrega contexto para tu equipo..."
-                        className="campo mt-3 min-h-24 resize-y bg-white py-3 text-[13px]"
+                        placeholder="Agrega una nota sobre esta conversación..."
+                        className="campo mt-3 min-h-36 resize-y bg-white py-3 text-[13px] leading-6"
                     />
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                        <span role="status" className="text-[13px] text-secundario">
-                            {guardada ? 'Nota guardada' : 'Nota interna del equipo'}
+                    <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-secundario">
+                        <span role="status">
+                            {guardada
+                                ? 'Nota guardada'
+                                : !conversacion.puedeGestionar
+                                  ? 'Solo lectura'
+                                  : 'Solo visible para el equipo'}
                         </span>
-                        <button
-                            type="submit"
-                            disabled={ocupado || !conversacion.puedeGestionar}
-                            className="rounded-md border border-borde bg-white px-2.5 py-1.5 text-[13px] font-medium hover:bg-suave"
-                        >
-                            Guardar
-                        </button>
+                        <span className="shrink-0 tabular-nums">{nota.length}/2000</span>
                     </div>
+                    <button
+                        type="submit"
+                        disabled={ocupado || !conversacion.puedeGestionar}
+                        className="mt-4 w-full rounded-lg bg-primario px-4 py-2.5 text-[13px] font-medium text-white hover:bg-blue-700 disabled:opacity-40"
+                    >
+                        {ocupado ? 'Guardando…' : 'Guardar nota'}
+                    </button>
                 </form>
             </div>
         </aside>

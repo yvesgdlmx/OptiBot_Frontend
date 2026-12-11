@@ -11,10 +11,24 @@ import {
     GitBranch,
     PanelRightClose,
     PanelRightOpen,
+    Folders,
 } from 'lucide-react'
 import useFlujoBot from '../hooks/useFlujoBot.jsx'
 import MapaFlujo from '../components/MapaFlujo.jsx'
 import EditorPasoFlujo from '../components/EditorPasoFlujo.jsx'
+import GruposFlujo from '../components/GruposFlujo.jsx'
+import {
+    obtenerCodigosVisibles,
+    moverPasoFlujo,
+    prepararNuevoPaso,
+    presentarCodigos,
+    obtenerGruposFlujo,
+    crearGrupoFlujo,
+    renombrarGrupoFlujo,
+    asignarGrupoFlujo,
+    obtenerPosicionesFlujo,
+    estaPasoHabilitado,
+} from '../helpers/mapaFlujo.js'
 
 function FlujoBot() {
     const {
@@ -38,15 +52,18 @@ function FlujoBot() {
     const [grupo, setGrupo] = useState('Todos')
     const [vista, setVista] = useState('mapa')
     const [mostrarEditor, setMostrarEditor] = useState(true)
+    const [mostrarGrupos, setMostrarGrupos] = useState(false)
     const nodos = borrador?.nodos || []
+    const codigos = obtenerCodigosVisibles(nodos)
     const nodo = nodos.find((fila) => fila.codigo === seleccionado) || nodos[0]
     const base = datos?.base.nodos.find((fila) => fila.codigo === nodo?.codigo)
     const cambio = !!datos && JSON.stringify(borrador) !== JSON.stringify(datos.configuracion)
-    const grupos = [...new Set(nodos.map((fila) => fila.grupo))]
+    const gruposMapa = borrador ? obtenerGruposFlujo(borrador) : []
+    const grupos = gruposMapa.map((fila) => fila.nombre)
     const visibles = nodos.filter(
         (fila) =>
             (grupo === 'Todos' || fila.grupo === grupo) &&
-            `${fila.codigo} ${fila.titulo} ${fila.texto}`
+            `${codigos[fila.codigo]} ${fila.titulo} ${fila.texto}`
                 .toLocaleLowerCase('es-MX')
                 .includes(busqueda.toLocaleLowerCase('es-MX')),
     )
@@ -56,24 +73,41 @@ function FlujoBot() {
         setSeleccionado(codigo)
         setMostrarEditor(true)
     }
-    const crearPaso = () => {
-        let codigo = ''
-        for (let numero = 0; numero < 100; numero++) {
-            const candidato = `X${String(numero).padStart(2, '0')}`
-            if (!nodos.some((fila) => fila.codigo === candidato)) {
-                codigo = candidato
-                break
+    const moverPaso = (codigo, posicion) => {
+        setBorrador((anterior) => ({
+            ...anterior,
+            nodos: moverPasoFlujo(anterior.nodos, codigo, posicion, obtenerGruposFlujo(anterior)),
+        }))
+    }
+    const crearPaso = (direccion = 'abajo', grupoDestino = null) => {
+        const referencia = grupoDestino ? nodos.find((paso) => paso.grupo === grupoDestino) : nodo
+        let ubicacion = prepararNuevoPaso(nodos, referencia?.codigo, direccion, gruposMapa)
+        if (grupoDestino && ubicacion) {
+            const columna = gruposMapa.find((fila) => fila.nombre === grupoDestino)?.columna
+            const posiciones = obtenerPosicionesFlujo(nodos, gruposMapa)
+            let fila = 0
+            while (
+                [...posiciones.values()].some(
+                    (posicion) => posicion.columna === columna && posicion.fila === fila,
+                )
+            ) {
+                fila++
             }
+            ubicacion =
+                fila <= 99 ? { ...ubicacion, posiciones, posicion: { columna, fila } } : null
         }
-        if (!codigo || nodos.length >= 100) {
+        if (!ubicacion) {
             return
         }
+        const { codigo, posicion, posiciones } = ubicacion
         const nuevo = {
             codigo,
+            posicion,
             titulo: 'Nuevo paso',
             texto: 'Escribe aquí el mensaje que verá la persona.',
-            grupo: 'Otros',
+            grupo: grupoDestino || nodo?.grupo || 'Otros',
             estado: 'activo',
+            habilitado: true,
             area: '',
             opciones: [{ numero: '0', etiqueta: 'Menú principal', destino: 'M00' }],
             pie: '',
@@ -82,8 +116,26 @@ function FlujoBot() {
             continuacion: '',
             avisoNoDisponible: '',
         }
-        setBorrador((anterior) => ({ ...anterior, nodos: [...anterior.nodos, nuevo] }))
+        setBorrador((anterior) => ({
+            ...anterior,
+            nodos: [
+                ...anterior.nodos.map((paso) => ({
+                    ...paso,
+                    posicion: posiciones.get(paso.codigo),
+                })),
+                nuevo,
+            ],
+        }))
+        setGrupo('Todos')
+        setBusqueda('')
         seleccionar(codigo)
+    }
+    const cambiarNodo = (cambios) => {
+        if (cambios.grupo !== undefined) {
+            setBorrador(asignarGrupoFlujo(borrador, nodo.codigo, cambios.grupo))
+        } else {
+            modificarNodo(nodo.codigo, cambios)
+        }
     }
     const problemas = nodos.flatMap((fila) =>
         fila.opciones
@@ -170,7 +222,10 @@ function FlujoBot() {
                     role={error || problemas.length ? 'alert' : 'status'}
                     className={`shrink-0 px-5 py-3 text-[13px] ${error || problemas.length ? 'border-b border-amber-100 bg-amber-50 text-amber-900' : 'border-b border-blue-100 bg-blue-50 text-profundo'}`}
                 >
-                    {error || (problemas.length ? problemas.slice(0, 3).join(' · ') : aviso)}
+                    {presentarCodigos(
+                        error || (problemas.length ? problemas.slice(0, 3).join(' · ') : aviso),
+                        codigos,
+                    )}
                     {error && (
                         <button
                             type="button"
@@ -233,11 +288,11 @@ function FlujoBot() {
                                         className={`mb-1 flex w-full items-center gap-2.5 rounded-xl p-3 text-left ${fila.codigo === nodo?.codigo ? 'border border-blue-100 bg-white shadow-sm' : 'border border-transparent hover:bg-white/70'}`}
                                     >
                                         <span
-                                            className={`size-1.5 shrink-0 rounded-full ${fila.estado === 'pendiente' ? 'bg-amber-400' : fila.estado === 'retirado' ? 'bg-slate-300' : 'bg-primario'}`}
+                                            className={`size-1.5 shrink-0 rounded-full ${fila.estado === 'pendiente' ? 'bg-amber-400' : !estaPasoHabilitado(fila) ? 'bg-slate-300' : 'bg-primario'}`}
                                         />
                                         <span className="min-w-0">
                                             <span className="block text-[12px] font-medium text-primario">
-                                                {fila.codigo}
+                                                {codigos[fila.codigo]}
                                             </span>
                                             <span className="mt-0.5 block truncate text-[13px]">
                                                 {fila.titulo}
@@ -248,12 +303,12 @@ function FlujoBot() {
                             </div>
                             <button
                                 type="button"
-                                onClick={crearPaso}
+                                onClick={() => crearPaso()}
                                 disabled={ocupado || nodos.length >= 100}
                                 className="m-3 flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white py-3 text-[13px] font-medium text-primario hover:bg-blue-50 disabled:opacity-40"
                             >
                                 <Plus size={16} />
-                                Agregar paso
+                                Agregar debajo
                             </button>
                         </aside>
                         <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -275,6 +330,15 @@ function FlujoBot() {
                                     ))}
                                 </div>
                                 <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setMostrarGrupos(true)}
+                                        disabled={ocupado}
+                                        className="flex items-center gap-2 rounded-lg border border-borde bg-white px-3 py-2 text-[13px] text-primario disabled:opacity-40"
+                                    >
+                                        <Folders size={16} />
+                                        Grupos
+                                    </button>
                                     <Link
                                         to="/panel/conversaciones"
                                         className="mr-2 text-[13px] text-primario sm:hidden"
@@ -283,7 +347,7 @@ function FlujoBot() {
                                     </Link>
                                     <button
                                         type="button"
-                                        onClick={crearPaso}
+                                        onClick={() => crearPaso()}
                                         disabled={ocupado}
                                         aria-label="Agregar paso"
                                         className="rounded-lg p-2 text-primario lg:hidden"
@@ -312,6 +376,12 @@ function FlujoBot() {
                                         nodos={nodos}
                                         seleccionado={nodo?.codigo}
                                         seleccionar={seleccionar}
+                                        codigos={codigos}
+                                        mover={moverPaso}
+                                        crearPaso={crearPaso}
+                                        ocupado={ocupado}
+                                        grupos={gruposMapa}
+                                        editarGrupos={() => setMostrarGrupos(true)}
                                     />
                                 ) : (
                                     <div className="h-full overflow-y-auto p-5">
@@ -325,10 +395,14 @@ function FlujoBot() {
                                                 >
                                                     <div className="flex items-center justify-between">
                                                         <span className="text-[12px] font-semibold text-primario">
-                                                            {fila.codigo} · {fila.grupo}
+                                                            {codigos[fila.codigo]} · {fila.grupo}
                                                         </span>
                                                         <span className="text-[12px] text-secundario">
-                                                            {fila.estado}
+                                                            {fila.estado === 'pendiente'
+                                                                ? 'Pendiente'
+                                                                : estaPasoHabilitado(fila)
+                                                                  ? 'Activo'
+                                                                  : 'Desactivado'}
                                                         </span>
                                                     </div>
                                                     <h3 className="mt-2 text-sm font-semibold">
@@ -354,7 +428,10 @@ function FlujoBot() {
                                     cerrar={() => setMostrarEditor(false)}
                                     nodo={nodo}
                                     nodos={nodos}
-                                    cambiar={(cambios) => modificarNodo(nodo.codigo, cambios)}
+                                    codigos={codigos}
+                                    grupos={grupos}
+                                    abrirGrupos={() => setMostrarGrupos(true)}
+                                    cambiar={cambiarNodo}
                                     referencia={datos.documento[nodo.codigo]}
                                     base={base}
                                     ocupado={ocupado}
@@ -387,7 +464,12 @@ function FlujoBot() {
                                         setSeleccionado('M00')
                                     }}
                                     restaurar={() =>
-                                        modificarNodo(nodo.codigo, structuredClone(base))
+                                        modificarNodo(nodo.codigo, {
+                                            ...structuredClone(base),
+                                            grupo: nodo.grupo,
+                                            habilitado: nodo.habilitado,
+                                            estado: nodo.estado,
+                                        })
                                     }
                                     probar={probar}
                                     simulacion={simulacion}
@@ -397,6 +479,20 @@ function FlujoBot() {
                         )}
                     </div>
                 )
+            )}
+            {mostrarGrupos && borrador && (
+                <GruposFlujo
+                    grupos={gruposMapa}
+                    ocupado={ocupado}
+                    cerrar={() => setMostrarGrupos(false)}
+                    crear={(nombre) => setBorrador(crearGrupoFlujo(borrador, nombre))}
+                    renombrar={(anterior, nombre) => {
+                        setBorrador(renombrarGrupoFlujo(borrador, anterior, nombre))
+                        if (grupo === anterior) {
+                            setGrupo(nombre.trim())
+                        }
+                    }}
+                />
             )}
         </main>
     )

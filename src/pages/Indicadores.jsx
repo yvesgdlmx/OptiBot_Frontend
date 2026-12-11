@@ -170,7 +170,11 @@ function Indicadores() {
                                     icono={CheckCheck}
                                 />
                             </div>
-                            <GraficaActividad dias={datos.actividadDiaria} mes={mesDelReporte} />
+                            <GraficaActividad
+                                dias={datos.actividadDiaria}
+                                diasBot={datos.actividadDiariaBot}
+                                mes={mesDelReporte}
+                            />
                             <section className="overflow-hidden rounded-2xl border border-borde bg-white shadow-sm">
                                 <div className="border-b border-borde p-5 sm:px-6">
                                     <h2 className="text-base font-semibold">
