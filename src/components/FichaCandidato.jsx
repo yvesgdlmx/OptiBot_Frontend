@@ -53,6 +53,30 @@ function FichaCandidato({ conversacion, cerrar }) {
                         </dd>
                     </dl>
                 </section>
+                {conversacion.constancia && (
+                    <section
+                        aria-label="Solicitud de constancia"
+                        className="space-y-3 rounded-2xl border border-borde bg-white p-4"
+                    >
+                        <h3 className="font-semibold">Solicitud de constancia</h3>
+                        <dl className="space-y-3 text-[13px]">
+                            {[
+                                ['Folio', conversacion.constancia.folio],
+                                ['Número de nómina', conversacion.constancia.numeroNomina],
+                                ['Nombre completo', conversacion.constancia.nombre],
+                                ['Tipo', conversacion.constancia.tipo],
+                            ].map(([etiqueta, valor]) => (
+                                <div key={etiqueta}>
+                                    <dt className="text-[12px] text-secundario">{etiqueta}</dt>
+                                    <dd className="mt-1 break-words">{valor}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <p className="text-[12px] leading-5 text-secundario">
+                            Entrega presencial al interesado en recepción de la empresa.
+                        </p>
+                    </section>
+                )}
                 <form onSubmit={guardarNota}>
                     <h3 className="flex items-center gap-2 text-[13px] font-semibold">
                         <NotebookPen size={15} className="text-primario" aria-hidden="true" />

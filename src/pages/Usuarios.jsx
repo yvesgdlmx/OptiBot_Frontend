@@ -83,6 +83,12 @@ function Usuarios() {
                 </header>
                 <div className="space-y-3 border-b border-borde p-4">
                     <Link
+                        to="/panel/configuracion-constancias"
+                        className="block rounded-lg border border-borde bg-white px-3 py-2 text-[13px] text-primario"
+                    >
+                        Responsables de constancias
+                    </Link>
+                    <Link
                         to="/panel/conversaciones"
                         className="block text-[13px] text-primario md:hidden"
                     >

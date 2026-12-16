@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Trash2, RotateCcw, Send, Play, LockKeyhole, X } from 'lucide-react'
+import { Plus, Trash2, RotateCcw, Send, Play, X } from 'lucide-react'
 import { presentarCodigos, estaPasoHabilitado } from '../helpers/mapaFlujo.js'
 
 const pendientes = ['I00', 'I01', 'I02', 'C00', 'C01', 'C02']
@@ -78,7 +78,7 @@ function EditorPasoFlujo({
                         className={`rounded-full px-2.5 py-1 text-[12px] ${nodo.estado === 'pendiente' ? 'bg-amber-50 text-amber-700' : !habilitado ? 'bg-slate-100 text-secundario' : 'bg-blue-50 text-primario'}`}
                     >
                         {nodo.estado === 'pendiente'
-                            ? 'Pendiente'
+                            ? 'Captura guiada'
                             : !habilitado
                               ? 'Desactivado'
                               : 'Activo'}
@@ -180,13 +180,6 @@ function EditorPasoFlujo({
                                           : 'Se ocultarán las opciones que llevan aquí. Se conservan su contenido y conexiones para reactivarlo.'}
                                 </p>
                             </div>
-                        )}
-                        {pendientes.includes(nodo.codigo) && (
-                            <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-[13px] leading-5 text-amber-800">
-                                <LockKeyhole size={17} className="mt-0.5 shrink-0" />
-                                Puedes revisar y editar este paso. La recepción de documentos y los
-                                acuses siguen bloqueados hasta implementar los controles pendientes.
-                            </p>
                         )}
                         <label className="block text-[13px] font-medium">
                             Mensaje para WhatsApp

@@ -3,6 +3,7 @@ import useAuth from '../hooks/useAuth.jsx'
 import PanelLayout from './PanelLayout.jsx'
 import { ConversacionesProvider } from '../context/ConversacionesProvider.jsx'
 import { EliminacionesProvider } from '../context/EliminacionesProvider.jsx'
+import { IncapacidadesProvider } from '../context/IncapacidadesProvider.jsx'
 
 function LayoutProtegido() {
     const { auth, cargando } = useAuth()
@@ -18,7 +19,9 @@ function LayoutProtegido() {
     return auth.id ? (
         <ConversacionesProvider>
             <EliminacionesProvider>
-                <PanelLayout />
+                <IncapacidadesProvider>
+                    <PanelLayout />
+                </IncapacidadesProvider>
             </EliminacionesProvider>
         </ConversacionesProvider>
     ) : (

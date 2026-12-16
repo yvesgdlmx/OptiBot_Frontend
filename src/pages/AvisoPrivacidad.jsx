@@ -162,10 +162,15 @@ function AvisoPrivacidad() {
                                 </li>
                             </ul>
                             <p>
-                                La versión actual de OptiBot no habilita la recepción de
-                                incapacidades ni la tramitación de constancias laborales. Evita
-                                enviar documentos médicos u otra información sensible por este
-                                canal.
+                                Si eliges notificar una incapacidad, solicitaremos tu consentimiento
+                                antes de pedir tu número de empleado, nombre completo y una
+                                fotografía JPG del documento, que puede contener datos de salud. Los
+                                utilizamos para recibir y dar seguimiento a tu notificación laboral.
+                                Para solicitar una constancia laboral, recibimos tu número de
+                                nómina, nombre completo y tipo de constancia. Utilizamos estos datos
+                                para registrar la solicitud, asignarla al responsable y dar
+                                seguimiento a su entrega presencial al interesado en recepción de la
+                                empresa.
                             </p>
                         </SeccionAviso>
 
@@ -173,6 +178,14 @@ function AvisoPrivacidad() {
                             <p>
                                 Las conversaciones son consultadas por reclutadores y
                                 administradores autorizados, conforme a sus permisos.
+                            </p>
+                            <p>
+                                Los datos y fotografías de incapacidades tienen acceso separado:
+                                solo administradores y el usuario responsable asignado pueden
+                                consultarlos en la sección Incapacidades. Las fotografías se
+                                almacenan con acceso autenticado en Cloudinary, como proveedor
+                                tecnológico. El historial general del chat no muestra los datos
+                                capturados ni permite abrir el documento médico.
                             </p>
                             <p>
                                 El servicio utiliza WhatsApp de Meta y la infraestructura de
@@ -188,6 +201,12 @@ function AvisoPrivacidad() {
                                 deberá conservarlas mientras resulten necesarias para las
                                 finalidades descritas y las obligaciones aplicables, y gestionar su
                                 eliminación mediante el procedimiento autorizado cuando corresponda.
+                            </p>
+                            <p>
+                                Las fotografías de incapacidades no tienen eliminación automática.
+                                Su conservación está sujeta a la finalidad de atención y a las
+                                obligaciones aplicables; puedes solicitar su eliminación o ejercer
+                                tus derechos a través del correo de contacto indicado en este aviso.
                             </p>
                             <p>
                                 La eliminación de registros del sistema de Optimex no elimina las

@@ -10,6 +10,7 @@ import {
     BarChart3,
     FileSpreadsheet,
     Workflow,
+    FileHeart,
 } from 'lucide-react'
 import { Link, NavLink, Outlet, useMatch } from 'react-router-dom'
 import Marca from '../components/Marca.jsx'
@@ -17,6 +18,7 @@ import Avatar from '../components/Avatar.jsx'
 import useAuth from '../hooks/useAuth.jsx'
 import useConversaciones from '../hooks/useConversaciones.jsx'
 import { obtenerRutaInicio, puedeAccederConversaciones } from '../helpers/permisos.js'
+import useIncapacidades from '../hooks/useIncapacidades.jsx'
 
 const filtros = [
     { id: 'sin_asignar', nombre: 'Sin asignar', icono: Inbox },
@@ -27,12 +29,21 @@ const filtros = [
 
 function PanelLayout() {
     const { auth, cerrarSesionAuth } = useAuth()
+    const { acceso } = useIncapacidades()
     const puedeVerConversaciones = puedeAccederConversaciones(auth.rol)
     const esUsuarios = Boolean(useMatch('/panel/usuarios'))
     const esEliminaciones = Boolean(useMatch('/panel/eliminaciones'))
     const esIndicadores = Boolean(useMatch('/panel/indicadores/*'))
     const esFlujo = Boolean(useMatch('/panel/flujo-bot/*'))
-    const esAdministracion = esUsuarios || esEliminaciones || esIndicadores || esFlujo
+    const esIncapacidades = Boolean(useMatch('/panel/incapacidades/*'))
+    const esConstancias = Boolean(useMatch('/panel/configuracion-constancias'))
+    const esAdministracion =
+        esUsuarios ||
+        esEliminaciones ||
+        esIndicadores ||
+        esFlujo ||
+        esIncapacidades ||
+        esConstancias
     const { busqueda, establecerBusqueda, filtro, conteos } = useConversaciones()
     const salir = async () => {
         try {
@@ -43,7 +54,7 @@ function PanelLayout() {
     }
 
     return (
-        <div className="fondo-lateral fixed inset-0 flex h-dvh min-h-0 w-full overflow-hidden text-[13px]">
+        <div className="fondo-lateral fixed inset-0 flex h-dvh min-h-0 w-full overflow-hidden text-[13px] max-sm:flex-col">
             <nav
                 aria-label="Navegación principal"
                 className="fondo-lateral flex h-full min-h-0 w-[62px] shrink-0 flex-col items-center overflow-y-auto overscroll-contain border-r border-borde py-5 max-sm:hidden"
@@ -52,6 +63,23 @@ function PanelLayout() {
                     <Marca compacta />
                 </Link>
                 <div className="mt-9 flex flex-col gap-2">
+                    {acceso.permitido && (
+                        <NavLink
+                            to="/panel/incapacidades"
+                            aria-label={`Incapacidades, ${acceso.total} notificaciones`}
+                            title="Incapacidades"
+                            className={({ isActive }) =>
+                                `relative flex size-9 items-center justify-center rounded-lg ${isActive ? 'bg-white text-primario shadow-sm' : 'text-secundario hover:bg-white/70'}`
+                            }
+                        >
+                            <FileHeart size={19} />
+                            {acceso.total > 0 && (
+                                <span className="absolute -top-1 -right-1 rounded-full bg-primario px-1 text-[10px] text-white">
+                                    {acceso.total}
+                                </span>
+                            )}
+                        </NavLink>
+                    )}
                     {auth.rol === 'admin' && (
                         <NavLink
                             to="/panel/flujo-bot"
@@ -236,6 +264,16 @@ function PanelLayout() {
                 </aside>
             )}
 
+            <nav
+                aria-label="Navegación móvil"
+                className="flex shrink-0 gap-4 overflow-x-auto border-b border-borde bg-white px-4 py-3 sm:hidden"
+            >
+                <Link to={obtenerRutaInicio(auth.rol)}>Inicio</Link>
+                {puedeVerConversaciones && <Link to="/panel/conversaciones">Conversaciones</Link>}
+                {acceso.permitido && (
+                    <Link to="/panel/incapacidades">Incapacidades ({acceso.total})</Link>
+                )}
+            </nav>
             <div className="h-full min-h-0 min-w-0 flex-1 overflow-hidden">
                 <Outlet />
             </div>

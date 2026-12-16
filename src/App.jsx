@@ -16,6 +16,9 @@ import { ReporteAtencionProvider } from './context/ReporteAtencionProvider.jsx'
 import FlujoBot from './pages/FlujoBot.jsx'
 import { FlujoBotProvider } from './context/FlujoBotProvider.jsx'
 import AvisoPrivacidad from './pages/AvisoPrivacidad.jsx'
+import Incapacidades from './pages/Incapacidades.jsx'
+import ConfiguracionConstancias from './pages/ConfiguracionConstancias.jsx'
+import { ConstanciasProvider } from './context/ConstanciasProvider.jsx'
 
 function App() {
     return (
@@ -29,6 +32,17 @@ function App() {
                     </Route>
                     <Route path="/panel" element={<LayoutProtegido />}>
                         <Route index element={<InicioPanel />} />
+                        <Route path="incapacidades" element={<Incapacidades />} />
+                        <Route
+                            path="configuracion-constancias"
+                            element={
+                                <RoleProtectedRoute allowedRoles={['admin']}>
+                                    <ConstanciasProvider>
+                                        <ConfiguracionConstancias />
+                                    </ConstanciasProvider>
+                                </RoleProtectedRoute>
+                            }
+                        />
                         <Route
                             path="flujo-bot"
                             element={
